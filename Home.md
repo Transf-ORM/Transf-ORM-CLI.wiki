@@ -2,7 +2,7 @@
 
 Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive guides, tutorials, and reference documentation for using and contributing to Transf-ORM-CLI.
 
-## 📚 Contents
+## Contents
 
 ### Getting Started
 
@@ -31,7 +31,7 @@ Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive gu
 - [[Architecture]] - Understanding the project structure
 - [[Roadmap]] - Planned features and improvements
 
-## 🚀 Quick Links
+## Quick Links
 
 - [GitHub Repository](https://github.com/Transf-ORM/Transf-ORM-CLI)
 - [Report an Issue](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
@@ -39,7 +39,7 @@ Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive gu
 - [Security Policy](https://github.com/Transf-ORM/Transf-ORM-CLI/blob/main/SECURITY.md)
 - [License](https://github.com/Transf-ORM/Transf-ORM-CLI/blob/main/LICENSE)
 
-## 💡 Features
+## Features
 
 **Easy Schema Transformation**
 Transform and manage ORM schemas with powerful CLI commands
@@ -56,16 +56,16 @@ Plugin system for custom transformations
 **Well-Documented**
 Comprehensive documentation and examples
 
-## 🛠️ Latest Release
+## Latest Release
 
 For information about the latest release, features, and changes, please check the [GitHub Releases](https://github.com/Transf-ORM/Transf-ORM-CLI/releases) page.
 
-## 📞 Getting Help
+## Getting Help
 
-- 📖 Check the [[Troubleshooting]] page
-- 🐛 [Search existing issues](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
-- 💬 [Open a discussion](https://github.com/Transf-ORM/Transf-ORM-CLI/discussions)
+- Check the [[Troubleshooting]] page
+- [Search existing issues](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
+- [Open a discussion](https://github.com/Transf-ORM/Transf-ORM-CLI/discussions)
 
-## 🤝 Contributing
+## Contributing
 
 We welcome contributions! Please read our [[Contributing Guide]] for guidelines on how to get started.
