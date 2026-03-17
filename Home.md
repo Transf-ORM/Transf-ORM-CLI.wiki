@@ -1,3 +1,5 @@
+# Transf-ORM-CLI Wiki
+
 Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive guides, tutorials, and reference documentation for using and contributing to Transf-ORM-CLI.
 
 ## 📚 Contents
