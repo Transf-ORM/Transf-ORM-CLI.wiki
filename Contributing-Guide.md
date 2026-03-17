@@ -2,10 +2,12 @@
 
 Thank you for contributing to Transf-ORM-CLI! 
 
-For complete guidelines, see the main [[CONTRIBUTING.md|Contributing file]] at the repository root.
+For complete guidelines, see the [Contributing file](https://github.com/Transf-ORM/Transf-ORM-CLI/blob/main/CONTRIBUTING.md) at the repository root.
 
 ## Quick Summary
-- Follow the Karma commit convention
-- Use Doxygen for documentation
-- Run tests with `cargo test`
-- Include acceptance criteria in PRs
+
+- **Karma Commit Convention** - Use semantic commit messages
+- **Doxygen Documentation** - Document all public functions
+- **Testing** - Run `cargo test` before submitting
+- **Acceptance Criteria** - Include clear criteria in PRs
+- **Code Quality** - Use `cargo fmt` and `cargo clippy`
