@@ -6,9 +6,9 @@ This document explains who to contact for different aspects of the **Transf-ORM-
 
 For general questions, issues, or discussions:
 
-- 📝 Open an [Issue](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
-- 💬 Start a [Discussion](https://github.com/Transf-ORM/Transf-ORM-CLI/discussions)
-- 🔒 Security issues: See [SECURITY.md](SECURITY.md)
+- Open an [Issue](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
+- Start a [Discussion](https://github.com/Transf-ORM/Transf-ORM-CLI/discussions)
+- Security issues: See [SECURITY.md](SECURITY.md)
 
 ## Components & Maintainers
 
