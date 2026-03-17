@@ -35,6 +35,7 @@ Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive gu
 
 - [GitHub Repository](https://github.com/Transf-ORM/Transf-ORM-CLI)
 - [Report an Issue](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
+- [[Maintainers]] - Who to contact for different components
 - [Security Policy](https://github.com/Transf-ORM/Transf-ORM-CLI/blob/main/SECURITY.md)
 - [License](https://github.com/Transf-ORM/Transf-ORM-CLI/blob/main/LICENSE)
 
