@@ -1,16 +1,18 @@
-### [Home](Home)
+[Home](Home)
 
 ### Getting Started
 - [Installation](Installation)
 
-### [Technical Documentation](Technical-Documentation)
+### Technical Documentation
+- [Technical Documentation](Technical-Documentation)
 - [Architecture](Architecture)
 - [Pivot IR](Pivot-IR)
 - [Importers](Importers)
 - [CLI](CLI)
 - [Testing](Testing)
 
-### [Vision](Vision)
+### Vision
+- [Vision](Vision)
 - [Planned API & CLI](Planned-API-and-CLI)
 
 ### Contributing
