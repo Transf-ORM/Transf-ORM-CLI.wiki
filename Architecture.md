@@ -4,8 +4,7 @@ Transf-ORM-CLI converts ORM schemas into a universal intermediate representation
 **Pivot IR**) and back out to other ORM formats, avoiding an N×M conversion matrix between
 every pair of supported ORMs.
 
-![Flowchart: a source ORM schema goes through an Importer into the Pivot IR (Schema), then through an Exporter to a target ORM schema, TypeScript types, or Zod validators](diagrams/Architecture-1-light.svg#gh-light-mode-only)
-![Flowchart: a source ORM schema goes through an Importer into the Pivot IR (Schema), then through an Exporter to a target ORM schema, TypeScript types, or Zod validators](diagrams/Architecture-1-dark.svg#gh-dark-mode-only)
+![Flowchart: a source ORM schema goes through an Importer into the Pivot IR (Schema), then through an Exporter to a target ORM schema, TypeScript types, or Zod validators](diagrams/Architecture-1-light.svg)
 
 Instead of writing a Prisma→Drizzle converter, a Drizzle→TypeORM converter, etc.
 (N×M implementations), every ORM gets exactly one importer and one exporter (N+M
@@ -31,8 +30,7 @@ TypeScript/JavaScript source, detecting ORM-specific call patterns
 
 ## Module graph
 
-![Module dependency graph: main.rs depends on registry.rs, which depends on the importer and exporter modules; the importer module depends on the Prisma submodule (grammar, ast, parser, resolver, mappers), which all feed into pivot](diagrams/Architecture-2-light.svg#gh-light-mode-only)
-![Module dependency graph: main.rs depends on registry.rs, which depends on the importer and exporter modules; the importer module depends on the Prisma submodule (grammar, ast, parser, resolver, mappers), which all feed into pivot](diagrams/Architecture-2-dark.svg#gh-dark-mode-only)
+![Module dependency graph: main.rs depends on registry.rs, which depends on the importer and exporter modules; the importer module depends on the Prisma submodule (grammar, ast, parser, resolver, mappers), which all feed into pivot](diagrams/Architecture-2-light.svg)
 
 - **`src/lib.rs`** just re-exports the four top-level modules (`pivot`, `importer`,
   `exporter`, `registry`) so the binary crate (`main.rs`) and integration tests can use them.
@@ -45,8 +43,7 @@ TypeScript/JavaScript source, detecting ORM-specific call patterns
 
 ## Request flow: `transf-orm convert schema.prisma`
 
-![Sequence diagram: transf-orm convert calls registry.detect or find_by_name, confirms detection with the user if uncertain, calls the importer to build a Schema, then prints its canonical JSON](diagrams/Architecture-3-light.svg#gh-light-mode-only)
-![Sequence diagram: transf-orm convert calls registry.detect or find_by_name, confirms detection with the user if uncertain, calls the importer to build a Schema, then prints its canonical JSON](diagrams/Architecture-3-dark.svg#gh-dark-mode-only)
+![Sequence diagram: transf-orm convert calls registry.detect or find_by_name, confirms detection with the user if uncertain, calls the importer to build a Schema, then prints its canonical JSON](diagrams/Architecture-3-light.svg)
 
 ## Pivot design principle
 

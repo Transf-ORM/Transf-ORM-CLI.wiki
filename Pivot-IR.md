@@ -5,8 +5,7 @@ Transf-ORM. Every importer parses a source ORM schema into a `Schema`; every exp
 consumes a `Schema` and emits a target ORM schema or artifact (SQL DDL, TypeScript types,
 Zod validators, ...).
 
-![Flowchart: Prisma and (planned) Drizzle and TypeORM schemas flow into the Schema (Pivot IR), which flows out to Prisma and (planned) Drizzle, SQL DDL, TypeScript types, and Zod validators](diagrams/Pivot-IR-1-light.svg#gh-light-mode-only)
-![Flowchart: Prisma and (planned) Drizzle and TypeORM schemas flow into the Schema (Pivot IR), which flows out to Prisma and (planned) Drizzle, SQL DDL, TypeScript types, and Zod validators](diagrams/Pivot-IR-1-dark.svg#gh-dark-mode-only)
+![Flowchart: Prisma and (planned) Drizzle and TypeORM schemas flow into the Schema (Pivot IR), which flows out to Prisma and (planned) Drizzle, SQL DDL, TypeScript types, and Zod validators](diagrams/Pivot-IR-1-light.svg)
 
 Without a pivot, supporting N ORMs bidirectionally requires N×(N-1) converters. With a
 pivot, it requires N importers + N exporters. This is why the pivot must be a **semantic
@@ -40,8 +39,7 @@ Every `Table` mixes two conceptually distinct layers:
 - **ORM layer** — abstractions an ORM adds on top of the DDL: relations, behaviors,
   inheritance, ORM-specific metadata.
 
-![Flowchart: a Table splits into a DB layer (columns, primary key, indexes, unique and check constraints, foreign keys) and an ORM layer (relations, inheritance, behaviors, metadata)](diagrams/Pivot-IR-2-light.svg#gh-light-mode-only)
-![Flowchart: a Table splits into a DB layer (columns, primary key, indexes, unique and check constraints, foreign keys) and an ORM layer (relations, inheritance, behaviors, metadata)](diagrams/Pivot-IR-2-dark.svg#gh-dark-mode-only)
+![Flowchart: a Table splits into a DB layer (columns, primary key, indexes, unique and check constraints, foreign keys) and an ORM layer (relations, inheritance, behaviors, metadata)](diagrams/Pivot-IR-2-light.svg)
 
 A `ForeignKey` and a `Relation` can describe the "same" real-world connection between two
 tables, but they are kept separate: some ORMs (Drizzle, MikroORM) declare relations
@@ -51,8 +49,7 @@ round-trip regardless of which style the source ORM uses.
 
 ## `Schema` — the root type
 
-![Class diagram: the Schema root type and its fields — pivot_version, DatabaseKind, db_schemas, extensions, tables, views, materialized_views, enums, composite_types, sequences, functions, procedures, triggers](diagrams/Pivot-IR-3-light.svg#gh-light-mode-only)
-![Class diagram: the Schema root type and its fields — pivot_version, DatabaseKind, db_schemas, extensions, tables, views, materialized_views, enums, composite_types, sequences, functions, procedures, triggers](diagrams/Pivot-IR-3-dark.svg#gh-dark-mode-only)
+![Class diagram: the Schema root type and its fields — pivot_version, DatabaseKind, db_schemas, extensions, tables, views, materialized_views, enums, composite_types, sequences, functions, procedures, triggers](diagrams/Pivot-IR-3-light.svg)
 
 `Schema::new(database)` builds an empty schema with `pivot_version = "1.0.0"` and every
 collection empty — importers populate it field by field. `DbSchema` models PostgreSQL
@@ -82,8 +79,7 @@ case raises an error.
 
 ## `Table` and its parts
 
-![Class diagram: the Table type and its parts — Column, PrimaryKey, Index, IndexColumn, UniqueConstraint, CheckConstraint](diagrams/Pivot-IR-4-light.svg#gh-light-mode-only)
-![Class diagram: the Table type and its parts — Column, PrimaryKey, Index, IndexColumn, UniqueConstraint, CheckConstraint](diagrams/Pivot-IR-4-dark.svg#gh-dark-mode-only)
+![Class diagram: the Table type and its parts — Column, PrimaryKey, Index, IndexColumn, UniqueConstraint, CheckConstraint](diagrams/Pivot-IR-4-light.svg)
 
 `name`/`db_name` and `db_schema` recur throughout the IR (also on `View`, `Enum`,
 `Sequence`, ...): `name` is the logical, ORM-facing identifier; `db_name` is set only when
@@ -119,8 +115,7 @@ parsing raw metadata:
 A column's type is not one flat enum — it is a **scalar kind** plus an **optional
 database-specific hint**, because collapsing them would be lossy.
 
-![Class diagram: ColumnType composed of a ScalarType and an optional DbHint, plus their enum variants](diagrams/Pivot-IR-5-light.svg#gh-light-mode-only)
-![Class diagram: ColumnType composed of a ScalarType and an optional DbHint, plus their enum variants](diagrams/Pivot-IR-5-dark.svg#gh-dark-mode-only)
+![Class diagram: ColumnType composed of a ScalarType and an optional DbHint, plus their enum variants](diagrams/Pivot-IR-5-light.svg)
 
 Example — Prisma `email String @db.VarChar(255)`:
 
@@ -147,8 +142,7 @@ doesn't lose it. The Prisma importer produces this for e.g. `Unsupported("hstore
 
 ## Default values: why `AutoIncrement` is not a type
 
-![Class diagram: DefaultValue as Literal, Function, or Raw, with LiteralValue and DefaultFn enum variants including AutoIncrement](diagrams/Pivot-IR-6-light.svg#gh-light-mode-only)
-![Class diagram: DefaultValue as Literal, Function, or Raw, with LiteralValue and DefaultFn enum variants including AutoIncrement](diagrams/Pivot-IR-6-dark.svg#gh-dark-mode-only)
+![Class diagram: DefaultValue as Literal, Function, or Raw, with LiteralValue and DefaultFn enum variants including AutoIncrement](diagrams/Pivot-IR-6-light.svg)
 
 Prisma expresses auto-increment as `@default(autoincrement())` (a default value), while
 Drizzle expresses it as `serial()` (a type constructor). To unify these two ORMs' mental
@@ -163,8 +157,7 @@ escape hatch for arbitrary SQL default expressions the IR can't otherwise model 
 `Table.relations`) are deliberately separate types — see [Two layers on one
 structure](#two-layers-on-one-structure).
 
-![Class diagram: ForeignKey and Relation as separate types, with RelationKind, JunctionTable, CascadeOptions, and ReferentialAction](diagrams/Pivot-IR-7-light.svg#gh-light-mode-only)
-![Class diagram: ForeignKey and Relation as separate types, with RelationKind, JunctionTable, CascadeOptions, and ReferentialAction](diagrams/Pivot-IR-7-dark.svg#gh-dark-mode-only)
+![Class diagram: ForeignKey and Relation as separate types, with RelationKind, JunctionTable, CascadeOptions, and ReferentialAction](diagrams/Pivot-IR-7-light.svg)
 
 `RelationKind::OneToOne { owner_table }` records which side physically holds the foreign
 key column, since a 1:1 relation is symmetric in the model but not in the database.
@@ -191,8 +184,7 @@ model Tag {
 Prisma manages the join table `_PostToTag` invisibly. The pivot still represents it
 explicitly:
 
-![Entity-relationship diagram: Post and Tag connected many-to-many through an implicit junction table](diagrams/Pivot-IR-8-light.svg#gh-light-mode-only)
-![Entity-relationship diagram: Post and Tag connected many-to-many through an implicit junction table](diagrams/Pivot-IR-8-dark.svg#gh-dark-mode-only)
+![Entity-relationship diagram: Post and Tag connected many-to-many through an implicit junction table](diagrams/Pivot-IR-8-light.svg)
 
 `PostToTagJunction` above stands in for the real junction table name, `_PostToTag`
 (mermaid ER diagram entity names can't start with `_`); every other identifier in this
@@ -228,8 +220,7 @@ No IR can anticipate every feature of every ORM. Rather than silently dropping u
 constructs (breaking round-trips) or refusing to convert (breaking usability),
 `OrmMetadata` — attached to `Table`, `View`, and `MaterializedView` — stores them:
 
-![Class diagram: OrmMetadata with source_orm, target_hints, and a list of UnknownFeature entries, plus the OrmKind enum](diagrams/Pivot-IR-9-light.svg#gh-light-mode-only)
-![Class diagram: OrmMetadata with source_orm, target_hints, and a list of UnknownFeature entries, plus the OrmKind enum](diagrams/Pivot-IR-9-dark.svg#gh-dark-mode-only)
+![Class diagram: OrmMetadata with source_orm, target_hints, and a list of UnknownFeature entries, plus the OrmKind enum](diagrams/Pivot-IR-9-light.svg)
 
 - **`source_orm`** — which ORM this table/view was originally parsed from.
 - **`target_hints`** — a `BTreeMap<String, Value>` keyed by a serialized `OrmKind`,
@@ -258,8 +249,7 @@ Prisma releases (or custom generator plugins) don't cause silent data loss.
 Functions and stored procedures are first-class IR nodes because ORMs increasingly call
 them directly (Prisma `queryRaw`, TypeORM query builder raw calls).
 
-![Class diagram: Function and StoredProcedure sharing FunctionParam, plus the Trigger type](diagrams/Pivot-IR-10-light.svg#gh-light-mode-only)
-![Class diagram: Function and StoredProcedure sharing FunctionParam, plus the Trigger type](diagrams/Pivot-IR-10-dark.svg#gh-dark-mode-only)
+![Class diagram: Function and StoredProcedure sharing FunctionParam, plus the Trigger type](diagrams/Pivot-IR-10-light.svg)
 
 `Function` differs from `StoredProcedure` in that it returns a value (`return_type`,
 `returns_set` for `SETOF`) and carries a `Volatility` hint (`Volatile`/`Stable`/
@@ -270,8 +260,7 @@ ties a `TriggerTiming` (`Before`/`After`/`InsteadOf`) and one or more `TriggerEv
 
 ## Views
 
-![Class diagram: View and MaterializedView sharing ViewColumn, with MaterializedView additionally holding Index entries](diagrams/Pivot-IR-11-light.svg#gh-light-mode-only)
-![Class diagram: View and MaterializedView sharing ViewColumn, with MaterializedView additionally holding Index entries](diagrams/Pivot-IR-11-dark.svg#gh-dark-mode-only)
+![Class diagram: View and MaterializedView sharing ViewColumn, with MaterializedView additionally holding Index entries](diagrams/Pivot-IR-11-light.svg)
 
 `View.definition` holds the SQL `SELECT` — for Prisma views specifically this is an empty
 string, because Prisma Schema Language doesn't expose the underlying query, only the
@@ -338,8 +327,7 @@ database migration, but for the IR.
 
 ## End-to-end: Prisma import pipeline
 
-![Flowchart: the end-to-end Prisma import pipeline — source text through grammar.pest to pest Pairs, through parser.rs to the raw AST, through resolver.rs and mappers.rs to pivot::Schema](diagrams/Pivot-IR-12-light.svg#gh-light-mode-only)
-![Flowchart: the end-to-end Prisma import pipeline — source text through grammar.pest to pest Pairs, through parser.rs to the raw AST, through resolver.rs and mappers.rs to pivot::Schema](diagrams/Pivot-IR-12-dark.svg#gh-dark-mode-only)
+![Flowchart: the end-to-end Prisma import pipeline — source text through grammar.pest to pest Pairs, through parser.rs to the raw AST, through resolver.rs and mappers.rs to pivot::Schema](diagrams/Pivot-IR-12-light.svg)
 
 1. **`grammar.pest`** — the PEG grammar defining Prisma Schema Language: `datasource`,
    `generator`, `model`, `enum`, `view`, and `type` alias blocks, plus attribute syntax

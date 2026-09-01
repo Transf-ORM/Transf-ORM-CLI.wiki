@@ -27,8 +27,7 @@ Behavior:
    sorted keys — see [Pivot IR](Pivot-IR#serialization-canonical-json)).
 6. On `ImportError`, prints `error: <message>` to stderr and exits with status 1.
 
-![Flowchart: transf-orm convert decision tree — checks for --from, otherwise auto-detects the ORM, confirms with the user if detection is uncertain, then imports the file and prints the schema or an error](diagrams/CLI-1-light.svg#gh-light-mode-only)
-![Flowchart: transf-orm convert decision tree — checks for --from, otherwise auto-detects the ORM, confirms with the user if detection is uncertain, then imports the file and prints the schema or an error](diagrams/CLI-1-dark.svg#gh-dark-mode-only)
+![Flowchart: transf-orm convert decision tree — checks for --from, otherwise auto-detects the ORM, confirms with the user if detection is uncertain, then imports the file and prints the schema or an error](diagrams/CLI-1-light.svg)
 
 The only registered ORM is Prisma, so `--from` is rarely needed in practice —
 `.prisma` extension detection is `certain: true`, so no confirmation prompt occurs either.

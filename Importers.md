@@ -20,8 +20,7 @@ file extension (`.prisma`) so the CLI can auto-detect it.
 
 ## The Prisma importer pipeline
 
-![Flowchart: the Prisma importer pipeline in three phases — PEG parse via grammar.pest into pest Pairs, then parser.rs builds the raw AST, then resolver.rs and mappers.rs resolve it into a pivot::Schema](diagrams/Importers-1-light.svg#gh-light-mode-only)
-![Flowchart: the Prisma importer pipeline in three phases — PEG parse via grammar.pest into pest Pairs, then parser.rs builds the raw AST, then resolver.rs and mappers.rs resolve it into a pivot::Schema](diagrams/Importers-1-dark.svg#gh-dark-mode-only)
+![Flowchart: the Prisma importer pipeline in three phases — PEG parse via grammar.pest into pest Pairs, then parser.rs builds the raw AST, then resolver.rs and mappers.rs resolve it into a pivot::Schema](diagrams/Importers-1-light.svg)
 
 | File | Role |
 |---|---|
