@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thank you for contributing to Transf-ORM-CLI! 
+Thank you for contributing to Transf-ORM-CLI!
 
 For complete guidelines, see the [Contributing file](https://github.com/Transf-ORM/Transf-ORM-CLI/blob/main/CONTRIBUTING.md) at the repository root.
 

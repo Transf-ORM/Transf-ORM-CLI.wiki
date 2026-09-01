@@ -17,6 +17,10 @@ Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive gu
 - [[Schema Transformation]] - Understanding schema transformations
 - [[Database Support]] - Supported databases and versions
 
+### Technical Documentation
+
+- [Technical Documentation](Technical-Documentation) - Deep-dive docs on the implementation (architecture, Pivot IR, importers, CLI)
+
 ### Guides
 
 - [[Advanced Configuration]] - Complex transformation scenarios
@@ -28,7 +32,6 @@ Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive gu
 
 - [[Contributing Guide]] - How to contribute to the project
 - [[Development Setup]] - Set up your development environment
-- [[Architecture]] - Understanding the project structure
 - [[Roadmap]] - Planned features and improvements
 
 ## Quick Links
@@ -41,20 +44,18 @@ Welcome to the Transf-ORM-CLI documentation! This wiki contains comprehensive gu
 
 ## Features
 
-**Easy Schema Transformation**
-Transform and manage ORM schemas with powerful CLI commands
-
-**Multi-Database Support**
-Works seamlessly with various database systems
+**Schema Import**
+Parses Prisma schemas into a universal intermediate representation, the [Pivot IR](Pivot-IR)
 
 **Type-Safe**
 Built with Rust for reliability and performance
 
-**Extensible Architecture**
-Plugin system for custom transformations
+**Lossless by Design**
+Unrecognized ORM-specific attributes are preserved in `OrmMetadata.unknown_features`
+instead of being dropped
 
-**Well-Documented**
-Comprehensive documentation and examples
+See [Vision](Vision) for what's planned beyond this (multi-ORM support, code generation,
+a SaaS platform).
 
 ## Latest Release
 
@@ -65,7 +66,3 @@ For information about the latest release, features, and changes, please check th
 - Check the [[Troubleshooting]] page
 - [Search existing issues](https://github.com/Transf-ORM/Transf-ORM-CLI/issues)
 - [Open a discussion](https://github.com/Transf-ORM/Transf-ORM-CLI/discussions)
-
-## Contributing
-
-We welcome contributions! Please read our [[Contributing Guide]] for guidelines on how to get started.
