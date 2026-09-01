@@ -20,18 +20,8 @@ file extension (`.prisma`) so the CLI can auto-detect it.
 
 ## The Prisma importer pipeline
 
-```mermaid
-flowchart LR
-    subgraph Phase1["Phase 1 — PEG parse"]
-        Src[".prisma text"] -->|grammar.pest| Pairs["pest::Pairs&lt;Rule&gt;"]
-    end
-    subgraph Phase2["Phase 2 — Raw AST"]
-        Pairs -->|parser.rs| Raw["RawModel / RawField /<br/>RawAttr / RawValue<br/>(ast.rs)"]
-    end
-    subgraph Phase3["Phase 3 — Resolve"]
-        Raw -->|resolver.rs<br/>+ mappers.rs| Schema["pivot::Schema"]
-    end
-```
+![Flowchart: the Prisma importer pipeline in three phases — PEG parse via grammar.pest into pest Pairs, then parser.rs builds the raw AST, then resolver.rs and mappers.rs resolve it into a pivot::Schema](diagrams/Importers-1-light.svg#gh-light-mode-only)
+![Flowchart: the Prisma importer pipeline in three phases — PEG parse via grammar.pest into pest Pairs, then parser.rs builds the raw AST, then resolver.rs and mappers.rs resolve it into a pivot::Schema](diagrams/Importers-1-dark.svg#gh-dark-mode-only)
 
 | File | Role |
 |---|---|

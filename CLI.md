@@ -27,21 +27,8 @@ Behavior:
    sorted keys — see [Pivot IR](Pivot-IR#serialization-canonical-json)).
 6. On `ImportError`, prints `error: <message>` to stderr and exits with status 1.
 
-```mermaid
-flowchart TD
-    Start(["transf-orm convert path.prisma"]) --> HasFrom{"--from given?"}
-    HasFrom -- yes --> FindByName["registry::find_by_name"]
-    HasFrom -- no --> Detect["registry::detect(path)"]
-    FindByName -- not found --> ErrUnknown["error + exit 1"]
-    Detect -- no match --> ErrDetect["error + exit 1"]
-    Detect -- match, uncertain --> Confirm{"user presses Enter?"}
-    Confirm -- no --> ErrAbort["exit 1, suggest --from"]
-    Confirm -- yes --> Import
-    Detect -- match, certain --> Import
-    FindByName -- found --> Import["make_importer().import(file)"]
-    Import -- Err --> ErrImport["error: message; exit 1"]
-    Import -- Ok(schema) --> Print["println!(schema.to_canonical_json())"]
-```
+![Flowchart: transf-orm convert decision tree — checks for --from, otherwise auto-detects the ORM, confirms with the user if detection is uncertain, then imports the file and prints the schema or an error](diagrams/CLI-1-light.svg#gh-light-mode-only)
+![Flowchart: transf-orm convert decision tree — checks for --from, otherwise auto-detects the ORM, confirms with the user if detection is uncertain, then imports the file and prints the schema or an error](diagrams/CLI-1-dark.svg#gh-dark-mode-only)
 
 The only registered ORM is Prisma, so `--from` is rarely needed in practice —
 `.prisma` extension detection is `certain: true`, so no confirmation prompt occurs either.

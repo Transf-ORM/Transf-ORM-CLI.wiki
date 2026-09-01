@@ -5,17 +5,8 @@ Transf-ORM. Every importer parses a source ORM schema into a `Schema`; every exp
 consumes a `Schema` and emits a target ORM schema or artifact (SQL DDL, TypeScript types,
 Zod validators, ...).
 
-```mermaid
-flowchart LR
-    Prisma[Prisma .prisma] --> IR[("Schema<br/>(Pivot IR)")]
-    Drizzle[Drizzle .ts] -.planned.-> IR
-    TypeORM[TypeORM entities] -.planned.-> IR
-    IR --> OutPrisma[Prisma .prisma]
-    IR -.planned.-> OutDrizzle[Drizzle .ts]
-    IR -.planned.-> OutSQL[SQL DDL]
-    IR -.planned.-> OutTS[TypeScript types]
-    IR -.planned.-> OutZod[Zod validators]
-```
+![Flowchart: Prisma and (planned) Drizzle and TypeORM schemas flow into the Schema (Pivot IR), which flows out to Prisma and (planned) Drizzle, SQL DDL, TypeScript types, and Zod validators](diagrams/Pivot-IR-1-light.svg#gh-light-mode-only)
+![Flowchart: Prisma and (planned) Drizzle and TypeORM schemas flow into the Schema (Pivot IR), which flows out to Prisma and (planned) Drizzle, SQL DDL, TypeScript types, and Zod validators](diagrams/Pivot-IR-1-dark.svg#gh-dark-mode-only)
 
 Without a pivot, supporting N ORMs bidirectionally requires N×(N-1) converters. With a
 pivot, it requires N importers + N exporters. This is why the pivot must be a **semantic
@@ -49,26 +40,8 @@ Every `Table` mixes two conceptually distinct layers:
 - **ORM layer** — abstractions an ORM adds on top of the DDL: relations, behaviors,
   inheritance, ORM-specific metadata.
 
-```mermaid
-flowchart TB
-    subgraph Table["Table (src/pivot/table.rs)"]
-        direction TB
-        subgraph DB["DB layer — exists in the database"]
-            columns[columns: Column&#91;&#93;]
-            pk[primary_key: Option&lt;PrimaryKey&gt;]
-            idx[indexes: Index&#91;&#93;]
-            uniq[unique_constraints: UniqueConstraint&#91;&#93;]
-            chk[check_constraints: CheckConstraint&#91;&#93;]
-            fk[foreign_keys: ForeignKey&#91;&#93;]
-        end
-        subgraph ORM["ORM layer — added by the framework"]
-            rel[relations: Relation&#91;&#93;]
-            inh[inheritance: Option&lt;Inheritance&gt;]
-            beh[behaviors: Behavior&#91;&#93;]
-            meta[metadata: OrmMetadata]
-        end
-    end
-```
+![Flowchart: a Table splits into a DB layer (columns, primary key, indexes, unique and check constraints, foreign keys) and an ORM layer (relations, inheritance, behaviors, metadata)](diagrams/Pivot-IR-2-light.svg#gh-light-mode-only)
+![Flowchart: a Table splits into a DB layer (columns, primary key, indexes, unique and check constraints, foreign keys) and an ORM layer (relations, inheritance, behaviors, metadata)](diagrams/Pivot-IR-2-dark.svg#gh-dark-mode-only)
 
 A `ForeignKey` and a `Relation` can describe the "same" real-world connection between two
 tables, but they are kept separate: some ORMs (Drizzle, MikroORM) declare relations
@@ -78,67 +51,8 @@ round-trip regardless of which style the source ORM uses.
 
 ## `Schema` — the root type
 
-```mermaid
-classDiagram
-    class Schema {
-        +String pivot_version
-        +DatabaseKind database
-        +String? dialect_version
-        +DbSchema[] db_schemas
-        +Extension[] extensions
-        +Table[] tables
-        +View[] views
-        +MaterializedView[] materialized_views
-        +Enum[] enums
-        +CompositeType[] composite_types
-        +Sequence[] sequences
-        +Function[] functions
-        +StoredProcedure[] procedures
-        +Trigger[] triggers
-    }
-    class DatabaseKind {
-        <<enumeration>>
-        PostgreSql
-        MySql
-        MariaDb
-        Sqlite
-        MsSql
-        Oracle
-        CockroachDb
-        Custom(String)
-    }
-    class DbSchema {
-        +String name
-    }
-    class Extension {
-        +String name
-        +String? version
-        +String? schema
-    }
-    class Enum {
-        +String name
-        +String? db_name
-        +String? db_schema
-        +EnumValue[] values
-    }
-    class Sequence {
-        +String name
-        +String? db_schema
-        +i64 start
-        +i64 increment
-        +i64? min_value
-        +i64? max_value
-        +bool cycle
-    }
-    Schema --> DatabaseKind
-    Schema "1" --> "*" DbSchema
-    Schema "1" --> "*" Extension
-    Schema "1" --> "*" Table
-    Schema "1" --> "*" View
-    Schema "1" --> "*" MaterializedView
-    Schema "1" --> "*" Enum
-    Schema "1" --> "*" Sequence
-```
+![Class diagram: the Schema root type and its fields — pivot_version, DatabaseKind, db_schemas, extensions, tables, views, materialized_views, enums, composite_types, sequences, functions, procedures, triggers](diagrams/Pivot-IR-3-light.svg#gh-light-mode-only)
+![Class diagram: the Schema root type and its fields — pivot_version, DatabaseKind, db_schemas, extensions, tables, views, materialized_views, enums, composite_types, sequences, functions, procedures, triggers](diagrams/Pivot-IR-3-dark.svg#gh-dark-mode-only)
 
 `Schema::new(database)` builds an empty schema with `pivot_version = "1.0.0"` and every
 collection empty — importers populate it field by field. `DbSchema` models PostgreSQL
@@ -168,67 +82,8 @@ case raises an error.
 
 ## `Table` and its parts
 
-```mermaid
-classDiagram
-    class Table {
-        +String name
-        +String? db_name
-        +String? db_schema
-        +Column[] columns
-        +PrimaryKey? primary_key
-        +Index[] indexes
-        +UniqueConstraint[] unique_constraints
-        +CheckConstraint[] check_constraints
-        +ForeignKey[] foreign_keys
-        +Relation[] relations
-        +Inheritance? inheritance
-        +Behavior[] behaviors
-        +OrmMetadata metadata
-    }
-    class Column {
-        +String name
-        +String? db_name
-        +ColumnType type
-        +bool nullable
-        +DefaultValue? default
-    }
-    class PrimaryKey {
-        +String? name
-        +String[] columns
-    }
-    class Index {
-        +String? name
-        +IndexColumn[] columns
-        +bool unique
-        +String? partial
-        +IndexType? index_type
-        +String[] include
-    }
-    class IndexColumn {
-        +String column
-        +SortDirection sort
-        +NullsPosition? nulls
-    }
-    class UniqueConstraint {
-        +String? name
-        +String[] columns
-    }
-    class CheckConstraint {
-        +String? name
-        +String expression
-    }
-    Table "1" --> "*" Column
-    Table "1" --> "0..1" PrimaryKey
-    Table "1" --> "*" Index
-    Index "1" --> "*" IndexColumn
-    Table "1" --> "*" UniqueConstraint
-    Table "1" --> "*" CheckConstraint
-    Table "1" --> "*" ForeignKey
-    Table "1" --> "*" Relation
-    Table "1" --> "0..1" Inheritance
-    Table "1" --> "*" Behavior
-    Table "1" --> "1" OrmMetadata
-```
+![Class diagram: the Table type and its parts — Column, PrimaryKey, Index, IndexColumn, UniqueConstraint, CheckConstraint](diagrams/Pivot-IR-4-light.svg#gh-light-mode-only)
+![Class diagram: the Table type and its parts — Column, PrimaryKey, Index, IndexColumn, UniqueConstraint, CheckConstraint](diagrams/Pivot-IR-4-dark.svg#gh-dark-mode-only)
 
 `name`/`db_name` and `db_schema` recur throughout the IR (also on `View`, `Enum`,
 `Sequence`, ...): `name` is the logical, ORM-facing identifier; `db_name` is set only when
@@ -264,53 +119,8 @@ parsing raw metadata:
 A column's type is not one flat enum — it is a **scalar kind** plus an **optional
 database-specific hint**, because collapsing them would be lossy.
 
-```mermaid
-classDiagram
-    class ColumnType {
-        +ScalarType scalar
-        +DbHint? db_hint
-        +bool array
-    }
-    class ScalarType {
-        <<enumeration>>
-        String
-        Int
-        SmallInt
-        BigInt
-        Float
-        Double
-        Decimal(precision, scale)
-        Boolean
-        Date
-        Time(precision)
-        DateTime(precision)
-        Timestamp(precision, with_timezone)
-        Json
-        JsonB
-        Uuid
-        Bytes
-        Xml
-        Inet
-        Cidr
-        MacAddr
-        TsVector
-        TsQuery
-        Enum(name)
-        Unsupported(type_name)
-    }
-    class DbHint {
-        <<enumeration>>
-        VarChar(length) Char(length) Text TinyText MediumText LongText
-        SmallInt Int BigInt TinyInt MediumInt Year
-        Float DoublePrecision Real Numeric(precision, scale)
-        VarBinary(length) Binary(length) TinyBlob Blob MediumBlob LongBlob ByteA Bit(length)
-        Date Time(precision) DateTime(precision) Timestamp(precision) Timestamptz Timetz Interval
-        Uuid Inet Cidr Xml Money Oid
-        Custom(type_expr)
-    }
-    ColumnType --> ScalarType
-    ColumnType --> DbHint
-```
+![Class diagram: ColumnType composed of a ScalarType and an optional DbHint, plus their enum variants](diagrams/Pivot-IR-5-light.svg#gh-light-mode-only)
+![Class diagram: ColumnType composed of a ScalarType and an optional DbHint, plus their enum variants](diagrams/Pivot-IR-5-dark.svg#gh-dark-mode-only)
 
 Example — Prisma `email String @db.VarChar(255)`:
 
@@ -337,34 +147,8 @@ doesn't lose it. The Prisma importer produces this for e.g. `Unsupported("hstore
 
 ## Default values: why `AutoIncrement` is not a type
 
-```mermaid
-classDiagram
-    class DefaultValue {
-        <<enumeration>>
-        Literal(LiteralValue)
-        Function(DefaultFn)
-        Raw(String)
-    }
-    class LiteralValue {
-        <<enumeration>>
-        String(String)
-        Int(i64)
-        Float(f64)
-        Bool(bool)
-    }
-    class DefaultFn {
-        <<enumeration>>
-        Now
-        Uuid
-        Cuid
-        Cuid2
-        Ulid
-        AutoIncrement
-        Custom(expr)
-    }
-    DefaultValue --> LiteralValue
-    DefaultValue --> DefaultFn
-```
+![Class diagram: DefaultValue as Literal, Function, or Raw, with LiteralValue and DefaultFn enum variants including AutoIncrement](diagrams/Pivot-IR-6-light.svg#gh-light-mode-only)
+![Class diagram: DefaultValue as Literal, Function, or Raw, with LiteralValue and DefaultFn enum variants including AutoIncrement](diagrams/Pivot-IR-6-dark.svg#gh-dark-mode-only)
 
 Prisma expresses auto-increment as `@default(autoincrement())` (a default value), while
 Drizzle expresses it as `serial()` (a type constructor). To unify these two ORMs' mental
@@ -379,50 +163,8 @@ escape hatch for arbitrary SQL default expressions the IR can't otherwise model 
 `Table.relations`) are deliberately separate types — see [Two layers on one
 structure](#two-layers-on-one-structure).
 
-```mermaid
-classDiagram
-    class ForeignKey {
-        +String? name
-        +String[] columns
-        +String referenced_table
-        +String[] referenced_columns
-        +ReferentialAction? on_delete
-        +ReferentialAction? on_update
-    }
-    class Relation {
-        +String? name
-        +RelationKind kind
-        +String from_table
-        +String[] from_fields
-        +String to_table
-        +String[] to_fields
-        +CascadeOptions cascade
-    }
-    class RelationKind {
-        <<enumeration>>
-        OneToOne(owner_table)
-        OneToMany
-        ManyToMany(junction, implicit)
-    }
-    class JunctionTable {
-        +String table
-        +String from_column
-        +String to_column
-    }
-    class ReferentialAction {
-        <<enumeration>>
-        Cascade
-        Restrict
-        SetNull
-        SetDefault
-        NoAction
-    }
-    Relation --> RelationKind
-    RelationKind --> JunctionTable : ManyToMany only
-    Relation --> CascadeOptions
-    CascadeOptions --> ReferentialAction
-    ForeignKey --> ReferentialAction
-```
+![Class diagram: ForeignKey and Relation as separate types, with RelationKind, JunctionTable, CascadeOptions, and ReferentialAction](diagrams/Pivot-IR-7-light.svg#gh-light-mode-only)
+![Class diagram: ForeignKey and Relation as separate types, with RelationKind, JunctionTable, CascadeOptions, and ReferentialAction](diagrams/Pivot-IR-7-dark.svg#gh-dark-mode-only)
 
 `RelationKind::OneToOne { owner_table }` records which side physically holds the foreign
 key column, since a 1:1 relation is symmetric in the model but not in the database.
@@ -449,11 +191,8 @@ model Tag {
 Prisma manages the join table `_PostToTag` invisibly. The pivot still represents it
 explicitly:
 
-```mermaid
-erDiagram
-    Post ||--o{ PostToTagJunction : "A"
-    Tag ||--o{ PostToTagJunction : "B"
-```
+![Entity-relationship diagram: Post and Tag connected many-to-many through an implicit junction table](diagrams/Pivot-IR-8-light.svg#gh-light-mode-only)
+![Entity-relationship diagram: Post and Tag connected many-to-many through an implicit junction table](diagrams/Pivot-IR-8-dark.svg#gh-dark-mode-only)
 
 `PostToTagJunction` above stands in for the real junction table name, `_PostToTag`
 (mermaid ER diagram entity names can't start with `_`); every other identifier in this
@@ -489,35 +228,8 @@ No IR can anticipate every feature of every ORM. Rather than silently dropping u
 constructs (breaking round-trips) or refusing to convert (breaking usability),
 `OrmMetadata` — attached to `Table`, `View`, and `MaterializedView` — stores them:
 
-```mermaid
-classDiagram
-    class OrmMetadata {
-        +OrmKind? source_orm
-        +Map~String, Json~ target_hints
-        +UnknownFeature[] unknown_features
-    }
-    class UnknownFeature {
-        +String name
-        +Json value
-        +bool recoverable
-    }
-    class OrmKind {
-        <<enumeration>>
-        Prisma
-        Drizzle
-        TypeOrm
-        Sequelize
-        MikroOrm
-        Gorm
-        SqlAlchemy
-        ActiveRecord
-        Hibernate
-        EntityFramework
-        Custom(String)
-    }
-    OrmMetadata --> OrmKind : source_orm
-    OrmMetadata "1" --> "*" UnknownFeature
-```
+![Class diagram: OrmMetadata with source_orm, target_hints, and a list of UnknownFeature entries, plus the OrmKind enum](diagrams/Pivot-IR-9-light.svg#gh-light-mode-only)
+![Class diagram: OrmMetadata with source_orm, target_hints, and a list of UnknownFeature entries, plus the OrmKind enum](diagrams/Pivot-IR-9-dark.svg#gh-dark-mode-only)
 
 - **`source_orm`** — which ORM this table/view was originally parsed from.
 - **`target_hints`** — a `BTreeMap<String, Value>` keyed by a serialized `OrmKind`,
@@ -546,43 +258,8 @@ Prisma releases (or custom generator plugins) don't cause silent data loss.
 Functions and stored procedures are first-class IR nodes because ORMs increasingly call
 them directly (Prisma `queryRaw`, TypeORM query builder raw calls).
 
-```mermaid
-classDiagram
-    class Function {
-        +String name
-        +String? db_schema
-        +FunctionLanguage language
-        +FunctionParam[] parameters
-        +ColumnType? return_type
-        +bool returns_set
-        +String body
-        +Volatility? volatility
-    }
-    class StoredProcedure {
-        +String name
-        +String? db_schema
-        +FunctionLanguage language
-        +FunctionParam[] parameters
-        +String body
-    }
-    class FunctionParam {
-        +String? name
-        +ParamMode mode
-        +ColumnType param_type
-        +String? default
-    }
-    class Trigger {
-        +String name
-        +String table
-        +TriggerTiming timing
-        +TriggerEvent[] events
-        +ForEach for_each
-        +String? condition
-        +String function
-    }
-    Function "1" --> "*" FunctionParam
-    StoredProcedure "1" --> "*" FunctionParam
-```
+![Class diagram: Function and StoredProcedure sharing FunctionParam, plus the Trigger type](diagrams/Pivot-IR-10-light.svg#gh-light-mode-only)
+![Class diagram: Function and StoredProcedure sharing FunctionParam, plus the Trigger type](diagrams/Pivot-IR-10-dark.svg#gh-dark-mode-only)
 
 `Function` differs from `StoredProcedure` in that it returns a value (`return_type`,
 `returns_set` for `SETOF`) and carries a `Volatility` hint (`Volatile`/`Stable`/
@@ -593,35 +270,8 @@ ties a `TriggerTiming` (`Before`/`After`/`InsteadOf`) and one or more `TriggerEv
 
 ## Views
 
-```mermaid
-classDiagram
-    class View {
-        +String name
-        +String? db_name
-        +String? db_schema
-        +String definition
-        +ViewColumn[] columns
-        +bool updatable
-        +OrmMetadata metadata
-    }
-    class MaterializedView {
-        +String name
-        +String? db_name
-        +String? db_schema
-        +String definition
-        +ViewColumn[] columns
-        +Index[] indexes
-        +RefreshStrategy? refresh_strategy
-        +OrmMetadata metadata
-    }
-    class ViewColumn {
-        +String name
-        +String? db_name
-    }
-    View "1" --> "*" ViewColumn
-    MaterializedView "1" --> "*" ViewColumn
-    MaterializedView "1" --> "*" Index
-```
+![Class diagram: View and MaterializedView sharing ViewColumn, with MaterializedView additionally holding Index entries](diagrams/Pivot-IR-11-light.svg#gh-light-mode-only)
+![Class diagram: View and MaterializedView sharing ViewColumn, with MaterializedView additionally holding Index entries](diagrams/Pivot-IR-11-dark.svg#gh-dark-mode-only)
 
 `View.definition` holds the SQL `SELECT` — for Prisma views specifically this is an empty
 string, because Prisma Schema Language doesn't expose the underlying query, only the
@@ -688,13 +338,8 @@ database migration, but for the IR.
 
 ## End-to-end: Prisma import pipeline
 
-```mermaid
-flowchart LR
-    Src[".prisma source text"] --> Grammar["grammar.pest<br/>(PEG grammar)"]
-    Grammar -->|pest::Parser::parse| Pairs["pest Pairs<br/>(parse tree)"]
-    Pairs -->|parser.rs| RawAst["Raw AST<br/>(ast.rs: RawModel, RawField, RawAttr, RawValue)"]
-    RawAst -->|resolver.rs + mappers.rs| PivotSchema["pivot::Schema"]
-```
+![Flowchart: the end-to-end Prisma import pipeline — source text through grammar.pest to pest Pairs, through parser.rs to the raw AST, through resolver.rs and mappers.rs to pivot::Schema](diagrams/Pivot-IR-12-light.svg#gh-light-mode-only)
+![Flowchart: the end-to-end Prisma import pipeline — source text through grammar.pest to pest Pairs, through parser.rs to the raw AST, through resolver.rs and mappers.rs to pivot::Schema](diagrams/Pivot-IR-12-dark.svg#gh-dark-mode-only)
 
 1. **`grammar.pest`** — the PEG grammar defining Prisma Schema Language: `datasource`,
    `generator`, `model`, `enum`, `view`, and `type` alias blocks, plus attribute syntax

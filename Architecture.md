@@ -4,13 +4,8 @@ Transf-ORM-CLI converts ORM schemas into a universal intermediate representation
 **Pivot IR**) and back out to other ORM formats, avoiding an N×M conversion matrix between
 every pair of supported ORMs.
 
-```mermaid
-flowchart LR
-    A[Source ORM schema<br/>e.g. schema.prisma] -->|Importer| B[("Pivot IR<br/>(Schema)")]
-    B -->|Exporter| C[Target ORM schema<br/>e.g. Drizzle TS]
-    B -->|Exporter| D[TypeScript types]
-    B -->|Exporter| E[Zod validators]
-```
+![Flowchart: a source ORM schema goes through an Importer into the Pivot IR (Schema), then through an Exporter to a target ORM schema, TypeScript types, or Zod validators](diagrams/Architecture-1-light.svg#gh-light-mode-only)
+![Flowchart: a source ORM schema goes through an Importer into the Pivot IR (Schema), then through an Exporter to a target ORM schema, TypeScript types, or Zod validators](diagrams/Architecture-1-dark.svg#gh-dark-mode-only)
 
 Instead of writing a Prisma→Drizzle converter, a Drizzle→TypeORM converter, etc.
 (N×M implementations), every ORM gets exactly one importer and one exporter (N+M
@@ -36,40 +31,8 @@ TypeScript/JavaScript source, detecting ORM-specific call patterns
 
 ## Module graph
 
-```mermaid
-flowchart TD
-    subgraph bin["bin/transf-orm-cli"]
-        main[src/main.rs<br/>clap CLI]
-    end
-
-    subgraph lib["lib.rs (crate root)"]
-        registry[src/registry.rs]
-        pivot[src/pivot/]
-        importer[src/importer/]
-        exporter[src/exporter/]
-    end
-
-    subgraph prisma_mod["src/importer/prisma/"]
-        grammar[grammar.pest]
-        ast[ast.rs]
-        parser[parser.rs]
-        resolver[resolver.rs]
-        mappers[mappers.rs]
-    end
-
-    main --> registry
-    registry --> importer
-    registry --> exporter
-    importer --> pivot
-    exporter --> pivot
-    importer --> prisma_mod
-    parser --> grammar
-    parser --> ast
-    resolver --> ast
-    resolver --> mappers
-    resolver --> pivot
-    mappers --> pivot
-```
+![Module dependency graph: main.rs depends on registry.rs, which depends on the importer and exporter modules; the importer module depends on the Prisma submodule (grammar, ast, parser, resolver, mappers), which all feed into pivot](diagrams/Architecture-2-light.svg#gh-light-mode-only)
+![Module dependency graph: main.rs depends on registry.rs, which depends on the importer and exporter modules; the importer module depends on the Prisma submodule (grammar, ast, parser, resolver, mappers), which all feed into pivot](diagrams/Architecture-2-dark.svg#gh-dark-mode-only)
 
 - **`src/lib.rs`** just re-exports the four top-level modules (`pivot`, `importer`,
   `exporter`, `registry`) so the binary crate (`main.rs`) and integration tests can use them.
@@ -82,26 +45,8 @@ flowchart TD
 
 ## Request flow: `transf-orm convert schema.prisma`
 
-```mermaid
-sequenceDiagram
-    participant User
-    participant CLI as main.rs
-    participant Registry as registry.rs
-    participant Importer as PrismaImporter
-    participant Pivot as pivot::Schema
-
-    User->>CLI: transf-orm convert schema.prisma [--from prisma]
-    CLI->>Registry: detect(path) or find_by_name(from)
-    Registry-->>CLI: OrmDescriptor { make_importer, certain, ... }
-    alt detection uncertain
-        CLI->>User: "Detected: X — press Enter to confirm"
-    end
-    CLI->>Importer: make_importer().import(file_contents)
-    Importer->>Pivot: build Schema from parsed models/enums/views
-    Pivot-->>CLI: Schema
-    CLI->>CLI: schema.to_canonical_json()
-    CLI-->>User: pretty-printed, alphabetically-sorted JSON on stdout
-```
+![Sequence diagram: transf-orm convert calls registry.detect or find_by_name, confirms detection with the user if uncertain, calls the importer to build a Schema, then prints its canonical JSON](diagrams/Architecture-3-light.svg#gh-light-mode-only)
+![Sequence diagram: transf-orm convert calls registry.detect or find_by_name, confirms detection with the user if uncertain, calls the importer to build a Schema, then prints its canonical JSON](diagrams/Architecture-3-dark.svg#gh-dark-mode-only)
 
 ## Pivot design principle
 
