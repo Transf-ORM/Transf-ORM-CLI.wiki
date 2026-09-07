@@ -7,7 +7,7 @@ For complete guidelines, see the [Contributing file](https://github.com/Transf-O
 ## Quick Summary
 
 - **Karma Commit Convention** - Use semantic commit messages
-- **Doxygen Documentation** - Document all public functions
+- **Cargo documentation** - Document all public functions
 - **Testing** - Run `cargo test` before submitting
 - **Acceptance Criteria** - Include clear criteria in PRs
 - **Code Quality** - Use `cargo fmt` and `cargo clippy`
