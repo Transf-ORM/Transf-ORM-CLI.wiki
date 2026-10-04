@@ -13,6 +13,7 @@
 
 ### Vision
 - [Vision](Vision)
+  - [UX-Research](UX-Research)
 - [Planned API & CLI](Planned-API-and-CLI)
 
 ### Contributing
