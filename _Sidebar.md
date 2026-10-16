@@ -8,6 +8,7 @@
 - [Architecture](Architecture)
 - [Pivot IR](Pivot-IR)
 - [Importers](Importers)
+  - [Prisma](Prisma-Importer)
 - [CLI](CLI)
 - [Testing](Testing)
 

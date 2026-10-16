@@ -9,7 +9,8 @@ it links to only describe what exists in the code.
 |---|---|
 | [Architecture](Architecture) | The 6-layer design, what's implemented vs. planned, module dependency graph |
 | [Pivot IR](Pivot-IR) | The Pivot IR in depth — every type, the DB/ORM layer split, relations, metadata, serialization, with Mermaid diagrams |
-| [Importers](Importers) | The `Importer` trait and the Prisma importer's PEG → AST → resolve pipeline; how to add a new importer |
+| [Importers](Importers) | The `Importer` trait, the list of available importers, and how to add a new one |
+| [Prisma Importer](Prisma-Importer) | The Prisma importer's PEG → AST → resolve pipeline, behavior detection and its known limitations |
 | [CLI](CLI) | The `transf-orm convert` command, ORM detection, and the `registry` module |
 | [Testing](Testing) | How to run the test suite, CI quality gates, and the fixture-based testing convention |
 
