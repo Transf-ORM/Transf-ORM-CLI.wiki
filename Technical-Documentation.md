@@ -11,7 +11,7 @@ it links to only describe what exists in the code.
 | [Pivot IR](Pivot-IR) | The Pivot IR in depth — every type, the DB/ORM layer split, relations, metadata, serialization, with Mermaid diagrams |
 | [Importers](Importers) | The `Importer` trait, the list of available importers, and how to add a new one |
 | [Prisma Importer](Prisma-Importer) | The Prisma importer's PEG → AST → resolve pipeline, behavior detection and its known limitations |
-| [CLI](CLI) | The `transf-orm convert` command, ORM detection, and the `registry` module |
+| [CLI](CLI) | The `transf-orm` binary: `--cli` / `--serveur` modes, global flags, the `convert` command, ORM detection, and the `registry` module |
 | [Testing](Testing) | How to run the test suite, CI quality gates, and the fixture-based testing convention |
 
 ## Implementation status
@@ -22,8 +22,9 @@ codebase migration:
 - **Pivot IR** (`src/pivot/`) — Done: all types, serde, canonical JSON, tests.
 - **Prisma importer** (`src/importer/prisma/`) — Done: complete PEG grammar, full attribute
   coverage, 30+ tests.
-- **CLI** (`src/main.rs`) — Partial: only `convert` is implemented; `generate`, `diff`,
-  `merge`, `validate`, `init`, `watch`, and `history` are not started.
+- **CLI** (`crates/transf-orm`, `crates/cli`) — Partial: global flags and `--cli` /
+  `--serveur` dispatch are done; only `convert` is implemented; interactive mode,
+  `generate`, `diff`, `merge`, `validate`, `init`, `watch`, and `history` are not started.
 - **Exporters** (`src/exporter/`) — Not started: trait defined, no implementations.
 - **Drizzle importer** — Not started.
 - **Codemods, versioning/diff/merge** — Not started.
@@ -34,6 +35,6 @@ See [Architecture](Architecture) for how these pieces fit together.
 
 ```bash
 cargo build --release
-./target/release/transf-orm-cli convert path/to/schema.prisma
+./target/release/transf-orm convert path/to/schema.prisma
 # prints the canonical JSON pivot to stdout
 ```

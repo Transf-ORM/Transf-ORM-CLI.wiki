@@ -1,7 +1,72 @@
 # CLI
 
-The CLI (`src/main.rs`) is built with `clap`'s derive API. It exposes a single
-subcommand.
+`transf-orm` is a single binary (`crates/transf-orm`) that embeds two modes: the
+**CLI** (`crates/cli`) and the **HTTP server** (`crates/server`). The binary only parses
+the global flags with `clap`'s derive API, builds a shared `GlobalConfig`, and dispatches:
+
+```bash
+transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [--daltonien]
+           [--port <port>] [<command>]
+```
+
+## Modes
+
+| Invocation | Mode | Entry point |
+|---|---|---|
+| `transf-orm` (no argument) | Interactive CLI | `transf_orm_cli::run(&config, None)` |
+| `transf-orm [--cli] <command> ...` | CLI, runs one command | `transf_orm_cli::run(&config, Some(command))` |
+| `transf-orm --serveur [--port <port>]` | HTTP server | `transf_orm_server::run(&config, server_args)` |
+
+`--cli` is the default and can be omitted.
+
+- **Interactive mode** is not implemented yet: running `transf-orm` with no command only
+  prints `Interactive mode is not implemented yet (see #48).`
+- **Server mode** only logs `Starting transf-orm server on port <port>` and exits for now;
+  the HTTP bootstrap (`axum`, `/health`, `--ip/--host`) comes with #91.
+
+## Global flags
+
+| Flag | Effect |
+|---|---|
+| `--cli` | Run the CLI (default mode). Conflicts with `--serveur`. |
+| `--serveur` | Run the HTTP server. Cannot be combined with a CLI command. |
+| `--debug <level>` | Log level: `error`, `warn`, `info`, `debug` or `trace` (case-insensitive). |
+| `--verbose` | Print extra progress information. |
+| `--perf` | Report performance metrics. |
+| `--tts` | Read CLI feedback aloud. |
+| `--daltonien` | Use a colour-blind-friendly palette. |
+| `--port <port>` | Server mode only (requires `--serveur`): port to listen on, `0` = any free port. Default `3000`. |
+| `-h`, `--help` | List the modes, flags and commands. |
+| `-V`, `--version` | Print `transf-orm <version>`. |
+
+`--debug`, `--verbose`, `--perf`, `--tts` and `--daltonien` are global: they can also be
+placed after the command (`transf-orm convert schema.prisma --verbose`). For now they are
+only stored in `GlobalConfig`; their behavior is implemented by #54 (`--verbose`,
+`--debug`), #55 (`--daltonien`), #56 (`--perf`) and #57 (`--tts`).
+
+Any invalid input — unknown flag, invalid `--debug` level, `--cli` with `--serveur`,
+`--serveur` with a command, `--port` without `--serveur` — prints an error and exits with
+status **2**.
+
+### `GlobalConfig`
+
+The flags are mapped to `transf_orm_core::config::GlobalConfig`, defined in `core` so the
+CLI and the server read the same settings without duplicating anything:
+
+```rust
+pub struct GlobalConfig {
+    pub debug: Option<DebugLevel>, // Error | Warn | Info | Debug | Trace
+    pub verbose: bool,
+    pub perf: bool,
+    pub tts: bool,
+    pub daltonien: bool,
+}
+```
+
+`core` does not depend on `clap`: `DebugLevel` implements `FromStr`, which `clap` uses to
+parse and validate `--debug`. Mode-specific flags stay in their crate — `ServerArgs`
+(`--port`) lives in `crates/server`, the subcommands (`transf_orm_cli::Command`) in
+`crates/cli` — and are flattened into the binary's parser, so `--help` lists everything.
 
 ## `transf-orm convert`
 
@@ -34,7 +99,7 @@ The only registered ORM is Prisma, so `--from` is rarely needed in practice —
 
 ## Registry
 
-`src/registry.rs` is the single source of truth for which ORMs the CLI knows about:
+`crates/core/src/registry.rs` is the single source of truth for which ORMs the CLI knows about:
 
 ```rust
 pub struct OrmDescriptor {
@@ -63,7 +128,7 @@ Helper functions:
 - `names() -> Vec<&str>` — all registered CLI names, used for error messages.
 
 **Adding a new ORM to the CLI is exactly one new entry in `ORMS`** — nothing else in
-`main.rs` needs to change. `make_importer`/`make_exporter` are `Option` so an ORM can be
+the CLI needs to change. `make_importer`/`make_exporter` are `Option` so an ORM can be
 import-only, export-only, or both; every entry has `make_exporter:
 None` since no exporter exists (see [Importers](Importers#exporters)).
 
@@ -72,4 +137,4 @@ None` since no exporter exists (see [Importers](Importers#exporters)).
 Per [Architecture](Architecture), the CLI
 will grow `generate`, `diff`, `merge`, `validate`, `init`, `watch`, and `history`
 subcommands as the exporter, versioning, and codemod layers are built. None of these
-exist in `src/main.rs`.
+exist in `crates/cli` yet.
