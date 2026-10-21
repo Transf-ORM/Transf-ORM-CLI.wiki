@@ -26,23 +26,26 @@ transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [-
 
 ## Global flags
 
-| Flag | Effect |
-|---|---|
-| `--cli` | Run the CLI (default mode). Conflicts with `--serveur`. |
-| `--serveur` | Run the HTTP server. Cannot be combined with a CLI command. |
-| `--debug <level>` | Log level: `error`, `warn`, `info`, `debug` or `trace` (case-insensitive). |
-| `--verbose` | Print extra progress information. |
-| `--perf` | Report performance metrics. |
-| `--tts` | Read CLI feedback aloud. |
-| `--daltonien` | Use a colour-blind-friendly palette. |
-| `--port <port>` | Server mode only (requires `--serveur`): port to listen on, `0` = any free port. Default `3000`. |
-| `-h`, `--help` | List the modes, flags and commands. |
-| `-V`, `--version` | Print `transf-orm <version>`. |
+| Flag | Effect | Status |
+|---|---|---|
+| [`--cli`](CLI-Flag-cli) | Run the CLI (default mode). Conflicts with `--serveur`. | ✅ |
+| [`--serveur`](CLI-Flag-serveur) | Run the HTTP server. Cannot be combined with a CLI command. | ✅ (HTTP with #91) |
+| [`--debug <level>`](CLI-Flag-debug) | Print internal logs on stderr up to `level`: `error`, `warn`, `info`, `debug` or `trace` (case-insensitive). | ✅ |
+| [`--verbose`](CLI-Flag-verbose) | Print each step of the command on stderr, prefixed with `[verbose]`. | ✅ |
+| [`--perf`](CLI-Flag-perf) | Report performance metrics. | 📋 #56 |
+| [`--tts`](CLI-Flag-tts) | Read CLI feedback aloud. | 📋 #57 |
+| [`--daltonien`](CLI-Flag-daltonien) | Use a colour-blind-friendly palette. | 📋 #55 |
+| [`--port <port>`](CLI-Flag-port) | Server mode only (requires `--serveur`): port to listen on, `0` = any free port. Default `3000`. | ✅ |
+| `-h`, `--help` | List the modes, flags and commands. | ✅ |
+| `-V`, `--version` | Print `transf-orm <version>`. | ✅ |
+
+Click a flag for its full behavior, examples and implementation details.
 
 `--debug`, `--verbose`, `--perf`, `--tts` and `--daltonien` are global: they can also be
-placed after the command (`transf-orm convert schema.prisma --verbose`). For now they are
-only stored in `GlobalConfig`; their behavior is implemented by #54 (`--verbose`,
-`--debug`), #55 (`--daltonien`), #56 (`--perf`) and #57 (`--tts`).
+placed after the command (`transf-orm convert schema.prisma --verbose`). `--verbose` and
+`--debug` are implemented and write only to stderr, so stdout is unchanged; `--perf`,
+`--tts` and `--daltonien` are only stored in `GlobalConfig` for now and come with #56, #57
+and #55.
 
 Any invalid input — unknown flag, invalid `--debug` level, `--cli` with `--serveur`,
 `--serveur` with a command, `--port` without `--serveur` — prints an error and exits with

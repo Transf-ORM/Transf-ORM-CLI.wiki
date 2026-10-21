@@ -10,6 +10,14 @@
 - [Importers](Importers)
   - [Prisma](Prisma-Importer)
 - [CLI](CLI)
+  - [`--cli`](CLI-Flag-cli)
+  - [`--serveur`](CLI-Flag-serveur)
+  - [`--port`](CLI-Flag-port)
+  - [`--verbose`](CLI-Flag-verbose)
+  - [`--debug`](CLI-Flag-debug)
+  - [`--perf`](CLI-Flag-perf)
+  - [`--tts`](CLI-Flag-tts)
+  - [`--daltonien`](CLI-Flag-daltonien)
 - [Testing](Testing)
 
 ### Vision
