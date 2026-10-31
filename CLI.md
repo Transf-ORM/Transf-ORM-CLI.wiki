@@ -19,8 +19,9 @@ transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [-
 
 `--cli` is the default and can be omitted.
 
-- **Interactive mode** is not implemented yet: running `transf-orm` with no command only
-  prints `Interactive mode is not implemented yet (see #48).`
+- **Interactive mode** opens a full-screen interface in the current directory, in the style of
+  Claude Code, and shows the ORM detected there; commands are typed as in a shell, `/`
+  opens a command menu and `/exit` quits. See [Interactive mode](CLI-Interactive-Mode).
 - **Server mode** serves `GET /health` on `<ip>:<port>` (axum + tokio, see
   [ADR-0005](ADR-0005-HTTP-Framework)), with JSON errors and request logging; the REST API
   is not implemented yet.
@@ -77,26 +78,34 @@ parse and validate `--debug`. Mode-specific flags stay in their crate — `Serve
 ## `transf-orm convert`
 
 ```bash
-transf-orm convert <path> [--from <orm>]
+transf-orm convert [<path>] [--from <orm>]
 ```
 
-- `<path>` — path to the schema file (e.g. `schema.prisma`).
+- `<path>` — path to the schema file (e.g. `schema.prisma`). When omitted, the schema
+  detected in the current directory is used (`registry::detect_in_dir`): `Using detected
+  schema: <path>` is written to stderr, stdout stays pure JSON. No schema found, or more
+  than one, fails with a message asking for the path (listing them when there are
+  several).
 - `--from <orm>` — force the source ORM by CLI name, skipping detection. Valid values come
   from `registry::names()`.
 
 Behavior:
 
 1. If `--from` is given, look up the ORM by name via `registry::find_by_name`. Unknown
-   names print the list of valid options and exit with status 1.
+   names fail with the list of valid options.
 2. Otherwise, call `registry::detect(path)`, which matches the file extension against every
-   registered `OrmDescriptor`. No match prints an error suggesting `--from` and exits.
+   registered `OrmDescriptor`. No match fails with a hint suggesting `--from`.
 3. If the detected ORM is not `certain` (extension is ambiguous between multiple ORMs),
    the CLI prompts for an Enter-to-confirm before proceeding; any other input (or Ctrl+C)
    aborts.
 4. Reads the file, calls the ORM's `make_importer().import(content)`.
 5. On success, prints `schema.to_canonical_json()` to stdout (pretty JSON, alphabetically
    sorted keys — see [Pivot IR](Pivot-IR#serialization-canonical-json)).
-6. On `ImportError`, prints `error: <message>` to stderr and exits with status 1.
+6. On `ImportError`, fails with its message.
+
+Every failure prints `error: <message>` on stderr. Run as a one-shot command, the binary
+then exits with status 1; in the [interactive mode](CLI-Interactive-Mode), the session
+continues.
 
 ![Flowchart: transf-orm convert decision tree — checks for --from, otherwise auto-detects the ORM, confirms with the user if detection is uncertain, then imports the file and prints the schema or an error](diagrams/CLI-1-light.svg)
 
@@ -130,6 +139,10 @@ pub static ORMS: &[OrmDescriptor] = &[OrmDescriptor {
 Helper functions:
 
 - `detect(path) -> Option<&OrmDescriptor>` — matches the path's file extension.
+- `detect_in_dir(dir) -> Vec<DetectedSchema>` — finds the schema files of ORMs with a
+  `certain` extension in `dir` and its subdirectories (up to 4 levels, skipping hidden
+  directories, `node_modules`, `target`, `dist`, `build`), sorted by path. Used by the
+  [interactive mode](CLI-Interactive-Mode) at startup.
 - `find_by_name(name) -> Option<&OrmDescriptor>` — case-insensitive lookup by CLI name.
 - `names() -> Vec<&str>` — all registered CLI names, used for error messages.
 

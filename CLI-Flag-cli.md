@@ -1,6 +1,6 @@
 # `--cli`
 
-**Status:** ✅ Implemented (#44)
+**Status:** ✅ Implemented (#44, #48)
 
 Runs the binary in **CLI mode**. This is the default mode, so the flag can be omitted.
 
@@ -15,8 +15,9 @@ transf-orm [--cli] <command> ... # run one command, e.g. transf-orm convert sche
 ## Behavior
 
 - With a command, runs that command (see [`convert`](CLI#transf-orm-convert)).
-- Without a command, starts the interactive mode. It is not implemented yet and only prints
-  `Interactive mode is not implemented yet (see #48).`
+- Without a command, opens the [interactive mode](CLI-Interactive-Mode): a full-screen
+  interface in the current directory that shows the detected ORM, with a command menu on
+  `/`; `/exit`, Ctrl-D or Ctrl-C twice quits.
 - Conflicts with [`--serveur`](CLI-Flag-serveur): `--cli --serveur` prints an error and
   exits with status **2**.
 

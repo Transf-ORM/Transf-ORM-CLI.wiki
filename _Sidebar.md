@@ -11,6 +11,7 @@
 - [Importers](Importers)
   - [Prisma](Prisma-Importer)
 - [CLI](CLI)
+  - [Interactive mode](CLI-Interactive-Mode)
   - [`--cli`](CLI-Flag-cli)
   - [`--serveur`](CLI-Flag-serveur)
   - [`--ip`](CLI-Flag-ip)
