@@ -13,7 +13,7 @@ transf-orm --serveur --port 8080
 
 ## Behavior
 
-- Starts an HTTP server (axum + tokio, see [ADR-001](ADR-001-HTTP-Framework)) on
+- Starts an HTTP server (axum + tokio, see [ADR-0005](ADR-0005-HTTP-Framework)) on
   `127.0.0.1:<port>` and runs until Ctrl+C, which lets in-flight requests finish.
 - Once the port is bound, prints `Listening on http://127.0.0.1:<port>` on stderr, with
   the real port when [`--port 0`](CLI-Flag-port) is used.

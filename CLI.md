@@ -22,7 +22,7 @@ transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [-
 - **Interactive mode** is not implemented yet: running `transf-orm` with no command only
   prints `Interactive mode is not implemented yet (see #48).`
 - **Server mode** serves `GET /health` on `127.0.0.1:<port>` (axum + tokio, see
-  [ADR-001](ADR-001-HTTP-Framework)); `--ip/--host`, middleware and the API come with #91.
+  [ADR-0005](ADR-0005-HTTP-Framework)); `--ip/--host`, middleware and the API come with #91.
 
 ## Global flags
 
