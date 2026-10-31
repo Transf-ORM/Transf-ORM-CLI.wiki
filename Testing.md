@@ -8,13 +8,33 @@ cargo test -- --nocapture # with stdout
 cargo test <test_name>    # a single test
 ```
 
+### Database tests
+
+The server's persistence tests (`db_smoke` in `crates/server/tests/`) run against a real
+PostgreSQL, started with the `docker-compose.yml` at the repository root:
+
+```bash
+docker compose up -d                        # PostgreSQL 18 on localhost:5442
+cargo test -p transf-orm-server db_smoke
+docker compose down -v                      # stop it and delete its data
+```
+
+- The tests connect to `DATABASE_URL`, or to the Docker Compose database when it is unset.
+  `TRANSF_ORM_DB_PORT` changes the port exposed by Docker Compose.
+- Without a reachable database, they print a `skipping db_smoke` message and pass, so
+  `cargo test` keeps working without Docker. In CI (`CI` set) they fail instead.
+- Each test starts from an empty schema (`Migrator::fresh`), so it does not depend on
+  previous runs.
+
+See [ADR-0006](ADR-0006-Persistence-Layer) for the persistence layer.
+
 ## CI quality gates
 
 Every pull request against `main` or `dev` runs (see `.github/workflows/`):
 
 - `cargo fmt --all -- --check` (`quality.yml`)
 - `cargo clippy --all-targets --all-features -- -D warnings` (`quality.yml`)
-- `cargo test --all` (`tests.yml`)
+- `cargo test --all` (`tests.yml`), with a PostgreSQL 18 service for the database tests
 - `cargo tarpaulin --all --out Xml` for coverage, uploaded to Codecov (`tests.yml`)
 - `cargo audit` for dependency vulnerabilities (`security.yml`)
 

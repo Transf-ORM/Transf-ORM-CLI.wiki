@@ -8,7 +8,7 @@ it links to only describe what exists in the code.
 | Page | What it covers |
 |---|---|
 | [Architecture](Architecture) | The 6-layer design, what's implemented vs. planned, module dependency graph |
-| [Decision Records (ADR)](Architecture-Decision-Records) | Architecture Decision Records: pivot IR, Prisma parser, workspace layout, HTTP framework |
+| [Decision Records (ADR)](Architecture-Decision-Records) | Architecture Decision Records: pivot IR, Prisma parser, workspace layout, HTTP framework, persistence |
 | [Pivot IR](Pivot-IR) | The Pivot IR in depth — every type, the DB/ORM layer split, relations, metadata, serialization, with Mermaid diagrams |
 | [Importers](Importers) | The `Importer` trait, the list of available importers, and how to add a new one |
 | [Prisma Importer](Prisma-Importer) | The Prisma importer's PEG → AST → resolve pipeline, behavior detection and its known limitations |

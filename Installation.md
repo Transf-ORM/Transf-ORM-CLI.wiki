@@ -13,7 +13,7 @@ Before installing Transf-ORM-CLI, make sure your system meets one of these requi
 
 **Option B: Using Rust/Cargo**
 
-- **Rust** 1.70.0 or later
+- **Rust** 1.94 or later
 - **Cargo** (comes with Rust)
 
 **Both options also need:**
