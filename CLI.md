@@ -6,7 +6,7 @@ the global flags with `clap`'s derive API, builds a shared `GlobalConfig`, and d
 
 ```bash
 transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [--daltonien]
-           [--port <port>] [<command>]
+           [--ip <address>] [--port <port>] [--host <host>] [<command>]
 ```
 
 ## Modes
@@ -15,14 +15,15 @@ transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [-
 |---|---|---|
 | `transf-orm` (no argument) | Interactive CLI | `transf_orm_cli::run(&config, None)` |
 | `transf-orm [--cli] <command> ...` | CLI, runs one command | `transf_orm_cli::run(&config, Some(command))` |
-| `transf-orm --serveur [--port <port>]` | HTTP server | `transf_orm_server::run(&config, server_args)` |
+| `transf-orm --serveur [--ip <address>] [--port <port>] [--host <host>]` | HTTP server | `transf_orm_server::run(&config, server_args.into())` |
 
 `--cli` is the default and can be omitted.
 
 - **Interactive mode** is not implemented yet: running `transf-orm` with no command only
   prints `Interactive mode is not implemented yet (see #48).`
-- **Server mode** serves `GET /health` on `127.0.0.1:<port>` (axum + tokio, see
-  [ADR-0005](ADR-0005-HTTP-Framework)); `--ip/--host`, middleware and the API come with #91.
+- **Server mode** serves `GET /health` on `<ip>:<port>` (axum + tokio, see
+  [ADR-0005](ADR-0005-HTTP-Framework)), with JSON errors and request logging; the REST API
+  is not implemented yet.
 
 ## Global flags
 
@@ -35,7 +36,9 @@ transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [-
 | [`--perf`](CLI-Flag-perf) | Report performance metrics. | 📋 #56 |
 | [`--tts`](CLI-Flag-tts) | Read CLI feedback aloud. | 📋 #57 |
 | [`--daltonien`](CLI-Flag-daltonien) | Use a colour-blind-friendly palette. | 📋 #55 |
+| [`--ip <address>`](CLI-Flag-ip) | Server mode only (requires `--serveur`): address to listen on. Default `127.0.0.1`. | ✅ |
 | [`--port <port>`](CLI-Flag-port) | Server mode only (requires `--serveur`): port to listen on, `0` = any free port. Default `3000`. | ✅ |
+| [`--host <host>`](CLI-Flag-host) | Server mode only (requires `--serveur`): public hostname, printed as the public URL at startup. | ✅ |
 | `-h`, `--help` | List the modes, flags and commands. | ✅ |
 | `-V`, `--version` | Print `transf-orm <version>`. | ✅ |
 
@@ -48,8 +51,8 @@ placed after the command (`transf-orm convert schema.prisma --verbose`). `--verb
 and #55.
 
 Any invalid input — unknown flag, invalid `--debug` level, `--cli` with `--serveur`,
-`--serveur` with a command, `--port` without `--serveur` — prints an error and exits with
-status **2**.
+`--serveur` with a command, `--ip`, `--port` or `--host` without `--serveur` — prints an
+error and exits with status **2**.
 
 ### `GlobalConfig`
 

@@ -14,11 +14,10 @@ transf-orm --serveur --port 0      # any free port
 ## Behavior
 
 - Default: `3000`.
-- The server listens on `127.0.0.1` for now.
 - `0` lets the OS pick any free port.
 - Requires [`--serveur`](CLI-Flag-serveur): `transf-orm --port 0` prints an error and exits
   with status **2**.
-- `--ip <address>` and `--host <host>` are planned with #91.
+- The address comes from [`--ip`](CLI-Flag-ip) (default `127.0.0.1`).
 
 ## Implementation
 
