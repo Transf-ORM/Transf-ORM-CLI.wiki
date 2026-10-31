@@ -1,6 +1,6 @@
 # `--serveur`
 
-**Status:** ✅ Implemented (#44) — HTTP server coming with #91
+**Status:** ✅ Implemented (#44, #89) — `--ip` / `--host` and middleware coming with #91
 
 Runs the binary in **server mode** instead of the CLI.
 
@@ -13,8 +13,13 @@ transf-orm --serveur --port 8080
 
 ## Behavior
 
-- For now, it only prints `Starting transf-orm server on port <port>` on stderr and exits.
-  The HTTP bootstrap (`axum`, `/health`, `--ip` / `--host`) comes with #91.
+- Starts an HTTP server (axum + tokio, see [ADR-001](ADR-001-HTTP-Framework)) on
+  `127.0.0.1:<port>` and runs until Ctrl+C, which lets in-flight requests finish.
+- Once the port is bound, prints `Listening on http://127.0.0.1:<port>` on stderr, with
+  the real port when [`--port 0`](CLI-Flag-port) is used.
+- Routes: `GET /health` → `200 {"status":"ok"}`.
+- If the port cannot be bound (e.g. already in use), prints
+  `error: could not start the server: <reason>` and exits with status **1**.
 - Cannot be combined with a CLI command (`transf-orm --serveur convert ...`) nor with
   [`--cli`](CLI-Flag-cli): both print an error and exit with status **2**.
 - Enables the server-only flag [`--port`](CLI-Flag-port).
@@ -26,9 +31,11 @@ transf-orm --serveur --port 8080
 - Declared in the `Args` struct of `crates/transf-orm/src/main.rs`. `dispatch` checks for a
   command (`ErrorKind::ArgumentConflict`) and then calls
   `transf_orm_server::run(&config, server_args)`.
-- `crates/server/src/lib.rs` — `run(config, args)`.
-- Tests: `serveur_flag_starts_server`, `conflicting_modes_exit_with_2` in
-  `crates/transf-orm/tests/dispatch.rs`.
+- `crates/server/src/lib.rs` — `run(config, args)` builds the tokio runtime, binds the
+  listener and serves `router()`; `router()` holds the routes.
+- Tests: `health_returns_200` in `crates/server/src/lib.rs` (in-process, no port);
+  `serveur_flag_serves_health`, `serveur_port_in_use_exits_with_1`,
+  `conflicting_modes_exit_with_2` in `crates/transf-orm/tests/dispatch.rs`.
 
 ---
 

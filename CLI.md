@@ -21,15 +21,15 @@ transf-orm [--cli | --serveur] [--debug <level>] [--verbose] [--perf] [--tts] [-
 
 - **Interactive mode** is not implemented yet: running `transf-orm` with no command only
   prints `Interactive mode is not implemented yet (see #48).`
-- **Server mode** only logs `Starting transf-orm server on port <port>` and exits for now;
-  the HTTP bootstrap (`axum`, `/health`, `--ip/--host`) comes with #91.
+- **Server mode** serves `GET /health` on `127.0.0.1:<port>` (axum + tokio, see
+  [ADR-001](ADR-001-HTTP-Framework)); `--ip/--host`, middleware and the API come with #91.
 
 ## Global flags
 
 | Flag | Effect | Status |
 |---|---|---|
 | [`--cli`](CLI-Flag-cli) | Run the CLI (default mode). Conflicts with `--serveur`. | ✅ |
-| [`--serveur`](CLI-Flag-serveur) | Run the HTTP server. Cannot be combined with a CLI command. | ✅ (HTTP with #91) |
+| [`--serveur`](CLI-Flag-serveur) | Run the HTTP server. Cannot be combined with a CLI command. | ✅ |
 | [`--debug <level>`](CLI-Flag-debug) | Print internal logs on stderr up to `level`: `error`, `warn`, `info`, `debug` or `trace` (case-insensitive). | ✅ |
 | [`--verbose`](CLI-Flag-verbose) | Print each step of the command on stderr, prefixed with `[verbose]`. | ✅ |
 | [`--perf`](CLI-Flag-perf) | Report performance metrics. | 📋 #56 |
