@@ -32,6 +32,7 @@
 ### Contributing
 - [Contributing Guide](Contributing-Guide)
 - [Maintainers](Maintainers)
+- [Issue Creation Process](Issue-Process)
 
 ### Links
 - [Repository](https://github.com/Transf-ORM/Transf-ORM-CLI)
