@@ -64,9 +64,13 @@ rejected because it is synchronous.
   `deleted_at IS NULL`.
 - SeaORM 2.0 is a recent major version: some examples and answers online still target
   1.x.
-- SeaORM is the heaviest option to compile. The release binary went from 2.1 MB to
-  3.0 MB, and will grow once the server opens the database (see the revisit trigger of
-  [ADR-0004](ADR-0004-Workspace-Single-Binary)).
+- SeaORM is the heaviest option to compile. Measured on 2026-12-01 against `dev` (which
+  already has axum + tokio), release build from an empty `target/`: the binary goes from
+  3.76 MB to 4.53 MB (+21 %), the clean build from 21 s to 68 s, and the normal
+  dependencies from 106 to 283 crates. (The first figures, 2.1 MB → 3.0 MB, were taken
+  before the HTTP server was merged.) With these figures, the revisit trigger of
+  [ADR-0004](ADR-0004-Workspace-Single-Binary) was re-evaluated and the single build kept
+  (#226).
 - Database tests need PostgreSQL: `docker-compose.yml` provides it for development, and
   the CI `tests` job runs it as a service.
 
