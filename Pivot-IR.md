@@ -122,7 +122,7 @@ Example — Prisma `email String @db.VarChar(255)`:
 ```rust
 ColumnType {
     scalar: ScalarType::String,
-    db_hint: Some(DbHint::VarChar { length: 255 }),
+    db_hint: Some(DbHint::VarChar { length: Some(255) }), // None = VARCHAR(MAX)
     array: false,
 }
 ```
@@ -133,6 +133,22 @@ constraint the original schema enforced. `ColumnType::simple(scalar)` is a short
 constructor for the common case of no hint and no array wrapper. `array: true` models
 PostgreSQL array columns (`INT[]`); the Prisma importer sets it whenever a scalar field
 uses the `[]` type modifier (`tags String[]`).
+
+**The scalar never contradicts the hint.** When the pivot can express a native type, the
+scalar carries it and the hint only adds what the scalar cannot (a length, `unsigned`, the
+exact SQL type name). Prisma `DateTime @db.Date` is `ScalarType::Date` + `DbHint::Date`, not
+the Prisma default `Timestamp(3)`; `Decimal @db.Decimal(12, 2)` is `Decimal { 12, 2 }`;
+`DateTime @db.Timestamptz(6)` is `Timestamp { 6, with_timezone: true }`; `Json @db.JsonB` is
+`ScalarType::JsonB` with no hint. An exporter can therefore read the scalar alone and get the
+right type, and use the hint for exact fidelity.
+
+When a native type has no pivot equivalent, extend the pivot (`ScalarType` or `DbHint`)
+rather than storing it in `DbHint::Custom`: that catch-all is a bare string no other ORM
+can interpret. Since pivot `1.1.0` the pivot covers `Time { precision, with_timezone }`,
+unsigned integers (`DbHint::Int { unsigned }`…), `VARCHAR(MAX)`, `Citext` and the SQL
+Server types (`NVarChar`, `NChar`, `NText`, `DateTime2`, `DateTimeOffset`,
+`SmallDateTime`, `UniqueIdentifier`, `SmallMoney`, `Image`). New fields default when
+missing, so `1.0.0` pivots still deserialize.
 
 `ScalarType::Enum { name }` references a named `Enum` defined elsewhere in the same
 `Schema` (by name, not by embedding it) — see `Schema.enums`.
